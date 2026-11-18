@@ -67,11 +67,31 @@ h1, h2 { font-family: var(--sans); font-weight: 650; line-height: 1.22; }
 .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 24px; }
 .pagination a, .pagination .current { padding: 4px 10px; border: 1px solid var(--rule); border-radius: 4px; font-size: 13px; }
 .pagination .current { border-color: var(--accent); color: var(--accent); }
-.site-footer { border-top: 1px solid var(--rule); padding: 23px 0 31px; color: var(--soft); font-size: 12px; }
-.site-footer strong { margin-right: 14px; color: var(--ink); font-family: var(--mono); }
+.site-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  align-items: start;
+  gap: 32px;
+  border-top: 1px solid var(--rule);
+  padding: 20px 0 24px;
+  color: var(--soft);
+  font-size: 12px;
+}
+.footer-identity { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; min-width: 0; }
+.footer-name { color: var(--ink); font: 650 17px/1.4 var(--mono); }
 .motto { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
 .motto:hover { text-decoration-color: currentColor; }
-.footer-links { display: flex; gap: 16px; }
+.footer-links { display: flex; gap: 16px; margin-top: 6px; }
+.visitor-widget { min-width: 0; margin: 0; padding: 0; text-align: left; }
+.visitor-widget h2 { margin: 0 0 8px; color: var(--soft); font: 500 12px/1.5 var(--sans); }
+.visitor-widget > a:first-of-type { display: block; line-height: 0; }
+.visitor-widget img { display: block; width: 100%; height: auto; margin: 0; padding: 0; border: 0; border-radius: 4px; }
+.visitor-credit { display: inline-block; margin-top: 5px; font-size: 10px; color: var(--soft); }
+.visitor-error { color: var(--soft); font-size: 12px; }
+@media (max-width: 560px) {
+  .site-footer { grid-template-columns: 1fr; gap: 18px; }
+  .visitor-widget { width: 240px; max-width: 100%; }
+}
 .reading { max-width: 780px; margin: auto; padding: 62px 0 80px; }
 .reading-head { border-bottom: 1px solid var(--rule); padding-bottom: 22px; margin-bottom: 26px; }
 .reading-head h1 { font-size: clamp(36px, 6vw, 62px); margin: 12px 0 15px; letter-spacing: -.04em; overflow-wrap: anywhere; }
