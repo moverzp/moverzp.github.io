@@ -44,7 +44,10 @@ article button,#refresh{font-size:13px;padding:6px 12px}
 .stats{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px}
 .stats strong{display:block;font-size:clamp(15px,2.3vw,22px);font-variant-numeric:tabular-nums}
 .stats small{font-size:13px}
-progress{display:block;width:100%;height:6px;margin:16px 0 8px;accent-color:#963d2e}
+#capacity{display:block;width:100%;height:14px;margin:16px 0 8px;appearance:none;border:0;border-radius:7px;overflow:hidden;background:#eae5da}
+#capacity::-webkit-progress-bar{background:transparent}
+#capacity::-webkit-progress-value{background:#796957;border-radius:7px}
+#capacity::-moz-progress-bar{background:#796957;border-radius:7px}
 #usage p{font-size:12px;margin:0}
 #search{max-width:100%;width:auto;margin-left:auto;flex:0 1 320px}
 .remove{font-size:13px;text-decoration:none;padding:6px 0}
