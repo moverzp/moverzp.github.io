@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://api.github.com; img-src https://moverzp.com blob:; style-src 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<title>我的图床 · moverzp</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f8f5ee;color:#26231f;margin:0;font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(960px,90%);margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header,footer{padding:22px 0;border-bottom:1px solid #dcd5c8}
+footer{border-top:1px solid #dcd5c8;border-bottom:0;margin-top:48px}
+b{font:600 17px monospace}
+a{color:#853c2e;text-underline-offset:4px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.2;letter-spacing:-.04em;margin:0}
+h2{font-size:21px;margin:0}
+p,small,footer{color:#655f55;font-size:14px}
+p{margin:8px 0}
+.intro{margin:50px 0 22px}
+button,.action,input{font:inherit;border:1px solid #cfc8b9;padding:8px 14px;border-radius:6px;color:inherit;background:transparent}
+button,summary,.action{cursor:pointer}
+.action{display:inline-block;text-decoration:none;color:white;background:#26231f;border-color:#26231f}
+button:hover,.action:hover{background:#963d2e;border-color:#963d2e;color:white}
+button:disabled{opacity:.55;cursor:wait}
+details{padding:16px 19px;background:#fffdf8;border:1px solid #dcd5c8;border-radius:10px}
+summary{font-weight:550}
+input{width:min(100%,380px);min-width:0;flex:1 1 210px;background:white}
+#drop{border:1px dashed #bcb2a0;border-radius:7px;margin:16px 0 0;text-align:center;padding:26px 10px}
+#drop.over{background:#f3ede2}
+#status{min-height:24px;color:#963d2e;overflow-wrap:anywhere}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:18px;margin:20px 0}
+article{min-width:0;border:1px solid #dcd5c8;background:#fffdf8;border-radius:9px;overflow:hidden}
+article img{display:block;width:100%;height:165px;object-fit:contain;background:#eeeae1}
+article p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{padding:6px 14px 14px}
+article button,#refresh{font-size:13px;padding:6px 12px}
+.empty{grid-column:1/-1;text-align:center;border-block:1px solid #dcd5c8;padding:48px 0}
+#preview{max-width:100%;max-height:165px}
+@media(max-width:520px){.intro{margin-top:32px}.action{width:100%;text-align:center}}
+</style>
+<script defer src="./pictures.js"></script>
+</head>
+<body><main>
+<header><b>moverzp</b><a href="/tools/">← 全部工具</a></header>
+<div class="row intro">
+<div><h1>我的图床</h1><p>仅 moverzp 可上传 · 图片和文件名公开可见</p></div>
+<a class="action" href="https://github.com/moverzp/image-host/upload/main" target="_blank" rel="noopener">在 GitHub 上传 ↗</a>
+</div>
+<p>选好图片后，点 GitHub 上的 Commit changes。回到这里即可复制链接。新图片发布通常需要稍等片刻。</p>
+<details id="direct"><summary>直接粘贴或拖入图片</summary>
+<div id="login"><p>用仅限 <b>image-host</b> 仓库的 <a href="https://github.com/settings/personal-access-tokens/new?name=moverzp-images&amp;contents=write" target="_blank" rel="noopener">GitHub 细粒度令牌</a> 授权，选择 Only select repositories，授予 Contents 读写权限。令牌仅在当前页内存中使用，刷新后清除。</p>
+<div class="row"><input id="key" aria-label="GitHub 细粒度令牌" type="password" autocomplete="off" placeholder="github_pat_…"><button id="connect">连接 GitHub</button></div></div>
+<div id="connected" hidden><div class="row"><span>已连接 moverzp</span><button id="disconnect">断开</button></div>
+<div id="drop"><input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp,image/gif"><button id="choose">选择图片</button><p>也可以拖入或粘贴截图 · PNG、JPG、WebP、GIF，最大 10 MB</p>
+<div id="pending" hidden><img id="preview" alt="待上传图片"><p id="filename"></p><button id="upload" class="action">上传并公开</button> <button id="cancel">取消</button></div></div></div></details>
+<p id="status" role="status"></p>
+<div class="row"><h2>图片链接</h2><button id="refresh">刷新</button></div>
+<div id="list" aria-live="polite"></div>
+<footer><a href="/tools/">← 全部工具</a><a href="https://github.com/moverzp/image-host" target="_blank" rel="noopener">管理仓库 ↗</a></footer>
+</main></body></html>
