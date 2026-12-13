@@ -40,8 +40,21 @@ article button,#refresh{font-size:13px;padding:6px 12px}
 .empty{grid-column:1/-1;text-align:center;border-block:1px solid #dcd5c8;padding:48px 0}
 #preview{max-width:100%;max-height:165px}
 @media(max-width:520px){.intro{margin-top:32px}.action{width:100%;text-align:center}}
+#usage{margin:4px 0 26px;border-block:1px solid #dcd5c8;padding:18px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:10px}
+.stats strong{display:block;font-size:clamp(15px,2.3vw,22px);font-variant-numeric:tabular-nums}
+.stats small{font-size:13px}
+progress{display:block;width:100%;height:6px;margin:16px 0 8px;accent-color:#963d2e}
+#usage p{font-size:12px;margin:0}
+#search{max-width:100%;width:auto;margin-left:auto;flex:0 1 320px}
+.remove{font-size:13px;text-decoration:none;padding:6px 0}
+.remove:hover{text-decoration:underline}
+#pages{display:flex;align-items:center;justify-content:center;gap:16px}
+#pages[hidden]{display:none}
+#pages button:disabled{opacity:.4;cursor:default}
+@media(max-width:540px){#search{order:3;flex:1 0 100%}.stats small{font-size:12px}.meta .row{gap:6px}article button{padding:6px 9px}}
 </style>
-<script defer src="./pictures.js"></script>
+<script defer src="./pictures.js?v=2"></script>
 </head>
 <body><main>
 <header><b>moverzp</b><a href="/tools/">← 全部工具</a></header>
@@ -57,7 +70,18 @@ article button,#refresh{font-size:13px;padding:6px 12px}
 <div id="drop"><input type="file" id="file" hidden accept="image/png,image/jpeg,image/webp,image/gif"><button id="choose">选择图片</button><p>也可以拖入或粘贴截图 · PNG、JPG、WebP、GIF，最大 10 MB</p>
 <div id="pending" hidden><img id="preview" alt="待上传图片"><p id="filename"></p><button id="upload" class="action">上传并公开</button> <button id="cancel">取消</button></div></div></div></details>
 <p id="status" role="status"></p>
-<div class="row"><h2>图片链接</h2><button id="refresh">刷新</button></div>
-<div id="list" aria-live="polite"></div>
+<section id="usage" aria-label="容量统计">
+<div class="stats">
+<div><small>图片数量</small><strong id="count">—</strong></div>
+<div><small>图片占用</small><strong id="used">—</strong></div>
+<div><small>仓库含历史（约）</small><strong id="repoSize">—</strong></div>
+</div>
+<progress id="capacity" max="1000000000" value="0" aria-label="图片占用占 1 GB 的比例"></progress>
+<p id="remaining">按 1 GB 发布上限估算</p>
+</section>
+<div class="row" id="library"><h2>图片链接</h2><input id="search" type="search" placeholder="搜索文件名或目录" aria-label="搜索文件名或目录"><button id="refresh">刷新</button></div>
+<p id="matches" role="status"></p>
+<div id="list"></div>
+<nav id="pages" aria-label="图片分页" hidden><button id="prev">上一页</button><span id="page"></span><button id="next">下一页</button></nav>
 <footer><a href="/tools/">← 全部工具</a><a href="https://github.com/moverzp/image-host" target="_blank" rel="noopener">管理仓库 ↗</a></footer>
 </main></body></html>

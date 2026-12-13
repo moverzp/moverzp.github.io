@@ -6,7 +6,12 @@ let token = '';
 let chosen;
 let loading = false;
 let busy = false;
-let previous = new Set();
+const pageSize = 12;
+let images = [];
+let currentPage = 1;
+let lastTree;
+let truncated = false;
+let lastRefresh = 0;
 async function api(path, options = {}, credential = token) {
   const headers = {Accept:'application/vnd.github+json'};
   if (credential) headers.Authorization = 'Bearer ' + credential;
@@ -21,7 +26,8 @@ async function api(path, options = {}, credential = token) {
   return response.json();
 }
 function card(path) {
-  const url = 'https://moverzp.com/image-host/' + path.split('/').map(encodeURIComponent).join('/');
+  const encoded = path.split('/').map(encodeURIComponent).join('/');
+  const url = 'https://moverzp.com/image-host/' + encoded;
   const item = document.createElement('article');
   item.innerHTML = '<a target="_blank" rel="noopener"><img loading="lazy" alt=""></a><div class="meta"><p></p><div class="row"><button>复制直链</button><button>Markdown</button></div></div>';
   item.querySelector('a').href = url;
@@ -50,29 +56,107 @@ function card(path) {
       } catch { window.prompt('复制图片链接',value); }
     };
   });
+  item.querySelector('p').title = path;
+  const remove = document.createElement('a');
+  remove.className = 'remove';
+  remove.textContent = '删除 ↗';
+  remove.href = 'https://github.com/moverzp/image-host/delete/main/' + encoded;
+  remove.target = '_blank';
+  remove.rel = 'noopener';
+  remove.title = '前往 GitHub 确认删除 ' + path;
+  item.querySelector('.row').append(remove);
   return item;
 }
+function formatBytes(bytes) {
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let unit = 0;
+  while (bytes >= 1000 && unit < units.length - 1) {
+    bytes /= 1000;
+    unit++;
+  }
+  return Number(bytes.toFixed(2)) + ' ' + units[unit];
+}
+function showUsage() {
+  const used = images.reduce((sum, image) => sum + image.size, 0);
+  const limit = byId('capacity').max;
+  const prefix = truncated ? '≥ ' : '';
+  byId('count').textContent = prefix + images.length.toLocaleString();
+  byId('used').textContent = prefix + formatBytes(used);
+  byId('capacity').value = used;
+  byId('remaining').textContent = truncated
+    ? 'GitHub 返回的列表不完整，统计和搜索仅覆盖已获取的图片。'
+    : '按 1 GB 发布上限估算，剩余约 ' + formatBytes(Math.max(0, limit - used)) + '。仅计图片，仓库总量由 GitHub 延迟更新。';
+}
+function renderPage() {
+  const query = byId('search').value.trim().toLowerCase();
+  const results = query ? images.filter(file => file.path.toLowerCase().includes(query)) : images;
+  const pages = Math.max(1, Math.ceil(results.length / pageSize));
+  currentPage = Math.max(1, Math.min(currentPage, pages));
+  const start = (currentPage - 1) * pageSize;
+  const visible = results.slice(start, start + pageSize);
+  const list = byId('list');
+  list.replaceChildren(...visible.map(file => card(file.path)));
+  if (!results.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty';
+    empty.textContent = query ? '没有匹配的图片，换个关键词试试。' : '上传第一张图片后，链接会出现在这里。';
+    list.append(empty);
+  }
+  byId('matches').textContent = results.length
+    ? '显示第 ' + (start + 1) + '–' + (start + visible.length) + ' 张，共 ' + results.length + ' 张' : '';
+  byId('pages').hidden = pages === 1;
+  byId('page').textContent = currentPage + ' / ' + pages;
+  byId('prev').disabled = currentPage === 1;
+  byId('next').disabled = currentPage === pages;
+}
+byId('search').oninput = () => {
+  currentPage = 1;
+  renderPage();
+};
+function turnPage(delta) {
+  currentPage += delta;
+  renderPage();
+  byId('library').scrollIntoView();
+}
+byId('prev').onclick = () => turnPage(-1);
+byId('next').onclick = () => turnPage(1);
 async function refresh() {
   if (loading || busy) return;
   loading = true;
   byId('refresh').disabled = true;
+  const stats = api(repo).then(data => {
+    byId('repoSize').textContent = formatBytes(data.size * 1024);
+  }).catch(() => { byId('repoSize').textContent = '暂不可用'; });
   try {
     const data = await api(repo + '/git/trees/main?recursive=1');
-    const paths = data.tree.filter(file => file.type === 'blob' && /\.(png|jpe?g|webp|gif|avif)$/i.test(file.path)).map(file => file.path);
-    paths.sort((a,b) => Number(previous.has(a))-Number(previous.has(b)) || b.localeCompare(a));
-    previous = new Set(paths);
-    const list = byId('list');
-    list.replaceChildren(...paths.map(card));
-    if (!paths.length) list.innerHTML = '<p class="empty">还没有图片。上传第一张后，链接会出现在这里。</p>';
-    if (data.truncated) statusLine.textContent = '列表过长，请到仓库查看完整内容。';
-    else if (statusLine.dataset.loadError) { statusLine.textContent = ''; delete statusLine.dataset.loadError; }
+    lastRefresh = Date.now();
+    if (data.sha !== lastTree || !lastTree) {
+      const previous = new Set(images.map(file => file.path));
+      images = data.tree.filter(file => file.type === 'blob' && /\.(png|jpe?g|webp|gif|avif)$/i.test(file.path));
+      images.sort((a,b) => Number(previous.has(a.path)) - Number(previous.has(b.path)) || b.path.localeCompare(a.path));
+      if (lastTree && images.some(file => !previous.has(file.path))) currentPage = 1;
+      lastTree = data.sha;
+      truncated = data.truncated;
+      showUsage();
+      renderPage();
+    }
+    if (statusLine.dataset.loadError) {
+      statusLine.textContent = '';
+      delete statusLine.dataset.loadError;
+    }
   } catch (err) {
     statusLine.dataset.loadError = '1';
     statusLine.textContent = '图片列表加载失败，请刷新重试。' + err.message;
-  } finally { loading = false; byId('refresh').disabled = false; }
+  } finally {
+    await stats;
+    loading = false;
+    byId('refresh').disabled = false;
+  }
 }
 byId('refresh').onclick = refresh;
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && Date.now() - lastRefresh > 3000) refresh();
+});
 byId('connect').onclick = async () => {
   const key = byId('key').value.trim();
   byId('key').value = '';
@@ -133,6 +217,10 @@ drop.ondragleave = () => drop.classList.remove('over');
 drop.ondrop = event => { event.preventDefault(); drop.classList.remove('over'); select(event.dataTransfer.files[0]); };
 byId('upload').onclick = async () => {
   if (!chosen || !token || busy) return;
+  if (loading) {
+    statusLine.textContent = '列表正在更新，请稍后再上传。';
+    return;
+  }
   busy = true;
   const current = chosen;
   const controls = byId('connected').querySelectorAll('button');
@@ -149,8 +237,11 @@ byId('upload').onclick = async () => {
     if (!token || chosen !== current) return;
     await api(repo + '/contents/' + current.path,{method:'PUT',body:JSON.stringify({message:'Upload image',content,branch:'main'})});
     clearImage();
-    byId('list').querySelector('.empty')?.remove();
-    byId('list').prepend(card(current.path));
+    images.unshift({path:current.path, size:current.file.size});
+    byId('search').value = '';
+    currentPage = 1;
+    showUsage();
+    renderPage();
     statusLine.textContent = '已提交，等预览出现后即可使用链接。';
   } catch(err) { statusLine.textContent = '未确认上传成功，请刷新列表核对。' + err.message; }
   finally { busy = false; controls.forEach(button => button.disabled = false); }
